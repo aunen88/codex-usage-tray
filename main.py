@@ -104,7 +104,9 @@ class App:
                     self._icon.menu  = self._build_menu()
                     label = (
                         f"Codex — 5hr {five:.0f}%  7d {seven:.0f}%"
-                        if five is not None else "Codex Usage"
+                        if five is not None and seven is not None
+                        else f"Codex — 5hr {five:.0f}%" if five is not None
+                        else "Codex Usage"
                     )
                     self._icon.title = label
                     self._popup.refresh(payload)

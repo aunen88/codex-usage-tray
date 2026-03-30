@@ -89,6 +89,7 @@ class DetailWindow:
     def show(self, data: Optional[SessionData]) -> None:
         if self._win:
             self._win.destroy()
+            self._win = None
         if data is None:
             return
         self._build(data)
@@ -130,7 +131,7 @@ class DetailWindow:
         win32_ui.apply_rounded_corners(hwnd)
         win32_ui.apply_acrylic(hwnd, p["ACRYLIC"])
 
-        win.bind("<FocusOut>", lambda _e: self.hide())
+        win.bind("<FocusOut>", self._on_focus_out)
         win.after(100, win.focus_force)
 
     def _fill(self, win: tk.Toplevel, data: SessionData, p: dict) -> None:
@@ -217,3 +218,17 @@ class DetailWindow:
         remaining = max(0, rl.resets_at - int(datetime.now().timestamp()))
         tk.Label(f, text=f"resets in {_fmt_resets(remaining)}", font=_FONT_SMALL,
                  bg=p["BG"], fg=p["FG_MUTED"]).pack(anchor="e")
+
+    def _on_focus_out(self, _event) -> None:
+        if self._win:
+            self._win.after(50, self._check_focus)
+
+    def _check_focus(self) -> None:
+        if self._win is None:
+            return
+        try:
+            focused = self._win.focus_displayof()
+        except tk.TclError:
+            return
+        if focused is None or not str(focused).startswith(str(self._win)):
+            self.hide()
